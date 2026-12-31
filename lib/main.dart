@@ -1,5 +1,3 @@
-import 'package:flutter_localizations/flutter_localizations.dart';
-
 import 'home.dart';
 import 'store.dart';
 import 'theme.dart';
