@@ -195,10 +195,13 @@ void main() {
     expect((out['days'] as Map).length, Store.horizon);
     expect(out['days'][dayKey(store.today)], ['b', 'a']);
     final reminders = out['reminders'] as List;
-    // Vandaag is 12:00, dus alleen die van morgen: om 23:55 de avond ervoor.
-    expect(reminders.first,
-        {'at': '2027-01-10T23:55', 'day': '2027-01-11', 'id': 'a'});
-    expect(reminders[1],
-        {'at': '2027-01-11T11:00', 'day': '2027-01-11', 'id': 'b'});
+    // Het is 12:00, dus die van vandaag zijn geweest. Die van 00:05 valt de avond ervoor.
+    expect(reminders.where((r) => (r as Map)['day'] == '2027-01-10'), isEmpty);
+    expect(
+        reminders,
+        containsAll([
+          {'at': '2027-01-10T23:55', 'day': '2027-01-11', 'id': 'a'},
+          {'at': '2027-01-11T11:00', 'day': '2027-01-11', 'id': 'b'},
+        ]));
   });
 }
