@@ -180,6 +180,20 @@ void main() {
     });
   });
 
+  test('overgeslagen taken tellen niet mee voor de dag', () {
+    final a = make('a', Repeat.daily), b = make('b', Repeat.daily);
+    store.tasks = [a, b];
+    a.tap(store.today);
+    expect(store.progress(store.today), .5);
+    b.skip(store.today);
+    expect(store.countedOn(store.today), [a]);
+    expect(store.progress(store.today), 1);
+    a
+      ..tap(store.today)
+      ..skip(store.today);
+    expect(store.progress(store.today), isNull);
+  });
+
   test('losse taak die bleef liggen gaat naar vandaag', () {
     store.tasks = [make('a', Repeat.none), make('b', Repeat.daily)];
     expect(store.leftovers.single.id, 'a');

@@ -77,8 +77,9 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     final tags = {for (final t in all) if (t.tag.isNotEmpty) t.tag};
     final tag = tags.contains(_tag) ? _tag : '';
     final shown = [for (final t in all) if (tag.isEmpty || t.tag == tag) t];
+    final counted = store.countedOn(day);
     final laid = [
-      for (final t in all)
+      for (final t in counted)
         if (t.stateOn(day) == DayState.done) brickColors[t.color]
     ];
     final leftovers = day == today ? store.leftovers : const <Task>[];
@@ -151,18 +152,20 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                       },
                     ),
                   ),
-                  if (all.isNotEmpty)
+                  if (counted.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
-                      child: Wall(colors: laid, total: all.length),
+                      child: Wall(colors: laid, total: counted.length),
                     ),
                   if (all.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
                       child: Text(
-                        laid.length == all.length
-                            ? 'De muur staat. Alles klaar!'
-                            : '${laid.length} van ${all.length} klaar',
+                        counted.isEmpty
+                            ? 'Alles overgeslagen'
+                            : laid.length == counted.length
+                                ? 'De muur staat. Alles klaar!'
+                                : '${laid.length} van ${counted.length} klaar',
                         style: text.bodySmall,
                       ),
                     ),

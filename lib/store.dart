@@ -101,17 +101,18 @@ class Store extends ChangeNotifier {
     return [for (final e in list) e.$2];
   }
 
-  /// Deel dat klaar is. Overgeslagen taken tellen niet mee. Null als er niets te doen is.
+  /// Taken die meetellen voor de dag: alles behalve wat je overslaat. BrickWidget.kt doet hetzelfde.
+  List<Task> countedOn(DateTime d) => [
+        for (final t in tasksOn(d))
+          if (t.stateOn(d) != DayState.skipped) t
+      ];
+
+  /// Deel dat klaar is. Null als er niets te doen is.
   double? progress(DateTime d) {
-    var done = 0, total = 0;
-    for (final t in tasks) {
-      if (!t.occursOn(d)) continue;
-      final s = t.stateOn(d);
-      if (s == DayState.skipped) continue;
-      total++;
-      if (s == DayState.done) done++;
-    }
-    return total == 0 ? null : done / total;
+    final counted = countedOn(d);
+    if (counted.isEmpty) return null;
+    return counted.where((t) => t.stateOn(d) == DayState.done).length /
+        counted.length;
   }
 
   /// Dagen op rij waarop alles klaar was. Lege dagen breken de reeks niet, en vandaag telt pas

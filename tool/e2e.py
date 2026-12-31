@@ -294,6 +294,8 @@ def _():
     y = check_button("Bed opmaken").center[1]
     swipe(950, y, 100, y)
     see("Overgeslagen")
+    see("De muur staat")  # de rest is klaar, overslaan telt niet mee
+    see("1 dag op rij")
     shot("09-overgeslagen")
     swipe(950, y, 100, y)
     check_button("Bed opmaken")
@@ -367,6 +369,23 @@ def _():
     see("Bed opmaken", timeout=20)
     shot("16-widget")
     assert "BrickWidget" in sh("dumpsys appwidget")
+
+
+@step("Overgeslagen taak telt niet mee in de widget")
+def _():
+    see("2/3", exact=True)
+    open_app()
+    y = check_button("Bed opmaken").center[1]
+    swipe(950, y, 100, y)
+    see("Overgeslagen")
+    home()
+    see("2/2", exact=True)
+    shot("16b-widget-overgeslagen")
+    open_app()
+    swipe(950, y, 100, y)
+    check_button("Bed opmaken")
+    home()
+    see("2/3", exact=True)
 
 
 @step("Afvinken in de widget komt in de app")

@@ -49,17 +49,18 @@ class BrickWidget : AppWidgetProvider() {
                 ),
             )
 
-            val done = tasks.orEmpty().count { state(it) == "done" }
+            // Wat je overslaat telt niet mee, net als Store.countedOn in lib/store.dart.
+            val counted = tasks.orEmpty().filter { state(it) != "skipped" }
+            val filled = counted.filter { state(it) == "done" }.map { color(it) }
             views.setTextViewText(
-                R.id.count, if (tasks.isNullOrEmpty()) "" else "$done/${tasks.size}",
+                R.id.count, if (counted.isEmpty()) "" else "${filled.size}/${counted.size}",
             )
             views.setViewVisibility(
-                R.id.wall, if (tasks.isNullOrEmpty()) View.GONE else View.VISIBLE,
+                R.id.wall, if (counted.isEmpty()) View.GONE else View.VISIBLE,
             )
-            if (!tasks.isNullOrEmpty()) {
-                val filled = tasks.filter { state(it) == "done" }.map { color(it) }
+            if (counted.isNotEmpty()) {
                 views.setImageViewBitmap(
-                    R.id.wall, wall(filled, tasks.size, context.getColor(R.color.widget_empty)),
+                    R.id.wall, wall(filled, counted.size, context.getColor(R.color.widget_empty)),
                 )
             }
 
