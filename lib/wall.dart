@@ -32,8 +32,8 @@ class Wall extends StatelessWidget {
       if (used < full) row.add(Spacer(flex: full - used));
       courses.add(Row(children: row));
     }
-    return Semantics(
-      label: '${colors.length} van $total klaar',
+    // De tekst eronder zegt hetzelfde.
+    return ExcludeSemantics(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: courses.reversed.toList(),

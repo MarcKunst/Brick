@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 
 import 'dates.dart';
@@ -566,8 +568,12 @@ class _Check extends StatelessWidget {
       DayState.open => 'Afvinken: ${task.title}',
       _ => 'Weer openzetten: ${task.title}',
     };
-    return IconButton(
-      tooltip: label,
+    return Semantics(
+      label: label,
+      button: true,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: IconButton(
       onPressed: onTap,
       iconSize: 32,
       color: color,
@@ -583,28 +589,41 @@ class _Check extends StatelessWidget {
             const Icon(Icons.check_circle_rounded, key: ValueKey('on')),
           DayState.skipped =>
             const Icon(Icons.redo_rounded, key: ValueKey('skip')),
-          DayState.open => SizedBox.square(
+          DayState.open => CustomPaint(
               key: const ValueKey('off'),
-              dimension: 32,
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: Stack(fit: StackFit.expand, children: [
-                  CircularProgressIndicator(
-                    value: 1,
-                    strokeWidth: 2.5,
-                    color: color.withValues(alpha: task.hasGoal ? .3 : 1),
-                  ),
-                  if (task.hasGoal)
-                    CircularProgressIndicator(
-                      value: log.count / task.goal,
-                      strokeWidth: 2.5,
-                      color: color,
-                    ),
-                ]),
-              ),
+              size: const Size.square(32),
+              painter: _Ring(color, task.hasGoal ? log.count / task.goal : 1),
             ),
         },
       ),
+      ),
     );
   }
+}
+
+/// Open cirkel. Bij een doel vult hij zich per keer.
+class _Ring extends CustomPainter {
+  _Ring(this.color, this.progress);
+  final Color color;
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(4);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 2.6;
+    if (progress < 1) {
+      canvas.drawOval(rect, paint..color = color.withValues(alpha: .28));
+    }
+    if (progress > 0) {
+      canvas.drawArc(rect, -math.pi / 2, progress * 2 * math.pi, false,
+          paint..color = color);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Ring old) =>
+      old.color != color || old.progress != progress;
 }

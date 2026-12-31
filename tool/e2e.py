@@ -25,9 +25,8 @@ def sh(cmd, **kw):
 
 class Node:
     def __init__(self, e):
-        self.label = " | ".join(
-            v for v in (e.get("text"), e.get("content-desc"), e.get("hint"),
-                        e.get("tooltip-text")) if v)
+        self.label = " | ".join(dict.fromkeys(
+            v for v in (e.get("text"), e.get("content-desc")) if v))
         self.cls = e.get("class") or ""
         self.pkg = e.get("package") or ""
         self.enabled = e.get("enabled") == "true"
@@ -91,6 +90,13 @@ def tap(label, **kw):
     n = see(label, **kw)
     tap_at(*n.center)
     return n
+
+
+def tap_field(last=False):
+    """Lege velden tonen hun hint niet in de dump, dus zoeken op soort."""
+    see("", cls="EditText")
+    fields = [n for n in nodes() if "EditText" in n.cls]
+    tap_at(*fields[-1 if last else 0].center)
 
 
 def write(text):
@@ -199,11 +205,11 @@ def _():
 @step("Taak met doel: 3 glazen water")
 def _():
     tap("Nieuwe taak")
-    see("Wat ga je doen", cls="EditText")
+    see("", cls="EditText")
     write("Glas water")
     hide_keyboard()
     tap("\U0001F9F1")  # de standaardemoji
-    tap("Zoek, of typ", cls="EditText")
+    tap_field()
     write("water")
     shot("03-emoji")
     hide_keyboard()
@@ -211,7 +217,7 @@ def _():
     tap("Kleur lucht")
     tap("Doel")
     tap("Meer", exact=True)
-    tap("Waarvan", cls="EditText")
+    tap_field()
     write("glazen")
     hide_keyboard()
     shot("04-doel")
@@ -242,13 +248,13 @@ def _():
     sh("input keyevent 4")
     time.sleep(1)
     tap("Tag")
-    tap("Nieuwe tag", cls="EditText")
+    tap_field()
     write("Schoonmaken")
     hide_keyboard()
     tap("Tag maken")
     see("Schoonmaken")
     swipe(540, 1700, 540, 600)
-    tap("Stap toevoegen", cls="EditText")
+    tap_field(last=True)
     write("Wastafel")
     sh("input keyevent 66")
     time.sleep(.6)
