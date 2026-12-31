@@ -49,11 +49,18 @@ class Node:
 
 
 def nodes():
-    for _ in range(4):
+    for _ in range(6):
         out = sh("uiautomator dump /sdcard/ui.xml")
         if "dumped" in out:
             raw = adb("exec-out", "cat", "/sdcard/ui.xml", binary=True)
-            return [Node(e) for e in ET.fromstring(raw).iter("node")]
+            found = [Node(e) for e in ET.fromstring(raw).iter("node")]
+            # Een trage emulator meldt soms dat het startscherm hangt. Dat venster moet weg.
+            hangs = any("isn't responding" in n.label for n in found)
+            wait = next((n for n in found if n.label == "Wait"), None)
+            if not (hangs and wait):
+                return found
+            print("emulator hangt even, doorgaan", flush=True)
+            sh("input tap {} {}".format(*wait.center))
         time.sleep(1)
     return []
 

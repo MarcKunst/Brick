@@ -44,7 +44,10 @@ class Updater(private val activity: Activity, messenger: BinaryMessenger) {
                 "version" -> result.success(installed().versionName)
                 "check" -> inBackground(result) { check() }
                 "allowed" -> allowed(result)
-                "install" -> inBackground(result) { install() }
+                "install" -> inBackground(result) {
+                    install()
+                    null
+                }
                 else -> result.notImplemented()
             }
         }
