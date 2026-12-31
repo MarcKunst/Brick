@@ -335,21 +335,37 @@ def _():
     def order(a, b):
         return see(a).center[1] < see(b).center[1]
 
-    assert order("Bed opmaken", "Glas water")
-    a, b = see("Glas water").center[1], see("Bed opmaken").center[1]
-    drag(400, a, b - 60)
+    tap("Nieuwe taak")
+    write("Vitamine")
+    hide_keyboard()
+    tap("Herhalen")
+    tap("Herhalen", cls="Switch")
+    see("Elke dag")
+    sh("input keyevent 4")
+    time.sleep(1)
+    tap("Toevoegen", exact=True)
+    check_button("Vitamine")
+    assert order("Bed opmaken", "Vitamine")
+    y = see("Bed opmaken").center[1] - 60
+    drag(400, see("Vitamine").center[1], y)
     shot("08b-slepen")
-    drop(400, b - 60)
-    assert order("Glas water", "Bed opmaken"), "niet versleept"
-    assert order("Bed opmaken", "Badkamer")
+    drop(400, y)
+    assert order("Vitamine", "Bed opmaken"), "niet versleept"
+    assert order("Bed opmaken", "Glas water") and order("Glas water", "Badkamer")
     tap("dinsdag 5 januari")
     see("Morgen")
-    assert order("Glas water", "Bed opmaken"), "morgen niet dezelfde volgorde"
+    assert order("Vitamine", "Bed opmaken"), "morgen niet dezelfde volgorde"
+    shot("08c-morgen")
     tap("Naar vandaag")
     sh(f"am force-stop {PKG}")
     open_app()
     see("Bed opmaken", timeout=30)
-    assert order("Glas water", "Bed opmaken"), "volgorde niet bewaard"
+    assert order("Vitamine", "Bed opmaken"), "volgorde niet bewaard"
+    tap_at(400, see("Vitamine").center[1])
+    tap("Verwijderen", exact=True)
+    see("Annuleren")
+    tap("Verwijderen", exact=True)
+    gone("Vitamine")
 
 
 @step("Vegen: overslaan en terug, daarna klaar")
@@ -608,6 +624,7 @@ def _():
     hide_keyboard()
     shot("29-bewerken-groot")
     sh("settings put system font_scale 1.0")
+    tap("Sluiten")
 
 
 @step("Zonder verbinding: rustig melden")
