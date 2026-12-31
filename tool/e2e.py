@@ -50,8 +50,11 @@ def nodes():
 
 
 def find(label, cls="", exact=False, last=False):
-    hits = [n for n in nodes() if cls in n.cls and
-            (label == n.label if exact else label.lower() in n.label.lower())]
+    everything = [n for n in nodes() if cls in n.cls]
+    # Liever precies dit label dan een label waar het in voorkomt.
+    hits = [n for n in everything if n.label == label]
+    if not hits and not exact:
+        hits = [n for n in everything if label.lower() in n.label.lower()]
     if not hits:
         return None
     # De kleinste treffer is de knop zelf, niet het blok eromheen.
@@ -97,7 +100,7 @@ def write(text):
 
 def hide_keyboard():
     if "mInputShown=true" in sh("dumpsys input_method"):
-        sh("input keyevent 111")
+        sh("input keyevent 4")
         time.sleep(.8)
 
 
@@ -141,6 +144,10 @@ def step(name):
                 shot(f"FOUT-{n:02}")
                 (OUT / f"FOUT-{n:02}.txt").write_text(
                     "\n".join(f"{x.box} {x.cls} {x.label!r}" for x in nodes()))
+                # Schone lei voor de volgende stap.
+                sh("cmd statusbar collapse")
+                sh(f"am force-stop {PKG}")
+                open_app()
             except Exception:  # noqa: BLE001
                 pass
         print(("OK   " if results[-1][1] else "FOUT ") + name, results[-1][2], flush=True)
@@ -156,8 +163,6 @@ adb("root")
 time.sleep(3)
 adb("wait-for-device")
 sh("settings put global auto_time 0")
-sh("settings put global auto_time_zone 0")
-sh("setprop persist.sys.timezone Europe/Amsterdam")
 sh("settings put system time_12_24 24")
 set_clock("010410002027.00")  # maandag 4 januari 2027, 10:00
 sh("settings put secure immersive_mode_confirmations confirmed")
@@ -197,7 +202,7 @@ def _():
     see("Wat ga je doen", cls="EditText")
     write("Glas water")
     hide_keyboard()
-    tap("Emoji kiezen")
+    tap("\U0001F9F1")  # de standaardemoji
     tap("Zoek, of typ", cls="EditText")
     write("water")
     shot("03-emoji")

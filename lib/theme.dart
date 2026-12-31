@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 import 'ui.dart';
 
 const ink = Color(0xFF14202B);
@@ -52,17 +54,23 @@ ThemeData brickTheme(Brightness brightness) {
         letterSpacing: -0.3,
         color: text,
       );
+  TextStyle body(double size, FontWeight weight, Color color) => TextStyle(
+        fontFamily: 'Instrument',
+        fontWeight: weight,
+        fontSize: size,
+        height: 1.3,
+        color: color,
+      );
   return base.copyWith(
     scaffoldBackgroundColor: scheme.surface,
     textTheme: base.textTheme.copyWith(
       headlineLarge: display(34),
       headlineSmall: display(24),
       titleLarge: display(20),
-      titleMedium: TextStyle(
-          fontSize: 17, fontWeight: FontWeight.w600, height: 1.25, color: text),
-      bodyMedium: TextStyle(fontSize: 15, height: 1.35, color: text),
-      bodySmall: TextStyle(
-          fontSize: 13.5, height: 1.3, color: scheme.onSurfaceVariant),
+      titleMedium: body(17, FontWeight.w600, text),
+      bodyLarge: body(16, FontWeight.w400, text),
+      bodyMedium: body(15.5, FontWeight.w400, text),
+      bodySmall: body(14, FontWeight.w400, scheme.onSurfaceVariant),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
@@ -70,6 +78,8 @@ ThemeData brickTheme(Brightness brightness) {
       scrolledUnderElevation: 0,
       foregroundColor: text,
       titleTextStyle: display(20),
+      systemOverlayStyle:
+          dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: text,

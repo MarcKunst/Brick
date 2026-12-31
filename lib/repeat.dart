@@ -166,6 +166,7 @@ class _RepeatScreenState extends State<RepeatScreen> {
           child: Text(
             weekdayShort[day - 1],
             style: TextStyle(
+              fontFamily: 'Instrument',
               fontWeight: FontWeight.w600,
               color: on ? ink : const Color(0xFF5B6975),
             ),

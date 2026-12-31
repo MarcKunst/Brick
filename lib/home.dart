@@ -330,6 +330,7 @@ class _DayButton extends StatelessWidget {
               Text(
                 '${day.day}',
                 style: TextStyle(
+                  fontFamily: 'Instrument',
                   fontWeight: isToday ? FontWeight.w600 : FontWeight.w400,
                   fontSize: 14,
                   height: 1.2,

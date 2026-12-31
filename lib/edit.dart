@@ -577,7 +577,9 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return InkWell(
+    return Semantics(
+      button: true,
+      child: InkWell(
       onTap: onTap,
       child: Padding(
         padding: EdgeInsets.fromLTRB(18, 0, onClear == null ? 14 : 2, 0),
@@ -604,6 +606,7 @@ class _Row extends StatelessWidget {
               const Icon(Icons.chevron_right_rounded, size: 22),
           ]),
         ),
+      ),
       ),
     );
   }
