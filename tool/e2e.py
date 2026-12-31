@@ -477,7 +477,11 @@ def _():
     shot("24-alle-taken")
     a, b = see("Bed opmaken netjes").center[1], see("Badkamer").center[1]
     assert a < b
-    sh(f"input draganddrop 990 {a} 990 {b + 60} 1500")
+    sh(f"input motionevent DOWN 952 {a}")
+    for y in range(a, b + 61, 30):
+        sh(f"input motionevent MOVE 952 {y}")
+    shot("24b-slepen")
+    sh(f"input motionevent UP 952 {b + 60}")
     time.sleep(1.5)
     assert see("Bed opmaken netjes").center[1] > see("Badkamer").center[1], "niet versleept"
     tap("Verwijderen: Bed opmaken netjes")

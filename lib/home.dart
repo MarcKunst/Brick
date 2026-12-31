@@ -124,7 +124,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 14),
                   SizedBox(
-                    height: 82,
+                    height: 44 + MediaQuery.textScalerOf(context).scale(38),
                     child: PageView.builder(
                       controller: _pages,
                       itemBuilder: (context, page) {

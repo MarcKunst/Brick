@@ -36,6 +36,17 @@ jobs:
         run: |
           set -o pipefail
           flutter test 2>&1 | tee test.log || { tool/annotate.sh test.log; exit 1; }
+      - name: Sleutel klaarzetten
+        env:
+          KEYSTORE: ${{ secrets.BRICK_KEYSTORE }}
+          PASSWORD: ${{ secrets.BRICK_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::notice::Geen sleutel ingesteld, de APK krijgt een tijdelijke ondertekening."
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > android/brick.jks
+          printf 'storeFile=brick.jks\nstorePassword=%s\nkeyAlias=brick\nkeyPassword=%s\n' "$PASSWORD" "$PASSWORD" > android/key.properties
       - name: APK
         run: |
           set -o pipefail
@@ -80,6 +91,7 @@ jobs:
         if: always()
         working-directory: shots
         run: |
+          cp ../apk/app-arm64-v8a-release.apk .
           git init -q -b e2e-beelden
           git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "Beelden van de emulatortest"

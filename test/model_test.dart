@@ -134,6 +134,8 @@ void main() {
     store.reorder(3, 1);
     expect([for (final t in store.tasksOn(store.today)) t.id],
         ['a', 'b', 'vroeg', 'laat']);
+    store.reorder(1, 3);
+    expect([for (final t in store.tasks) t.id], ['laat', 'b', 'vroeg', 'a']);
   });
 
   group('reeks', () {
