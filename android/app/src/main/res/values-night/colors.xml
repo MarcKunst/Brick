@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launch">#0E151C</color>
+    <color name="widget_background">#141D26</color>
+    <color name="widget_text">#EEF3F6</color>
+    <color name="widget_done">#1F2A35</color>
+    <color name="widget_muted">#9AA8B4</color>
+    <color name="widget_empty">#2B3845</color>
+</resources>

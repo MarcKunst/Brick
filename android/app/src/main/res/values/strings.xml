@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Vandaag</string>
+    <string name="widget_description">Je taken van vandaag, meteen af te vinken</string>
+    <string name="widget_empty">Niets gepland vandaag</string>
+    <string name="widget_stale">Open Brick om je taken bij te werken</string>
+    <string name="channel_name">Herinneringen</string>
+    <string name="anytime">Wanneer je wilt</string>
+    <string name="done">Klaar</string>
+    <string name="undo">Weer openzetten</string>
+    <string name="skipped">Overgeslagen</string>
+</resources>

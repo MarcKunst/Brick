@@ -1,0 +1,34 @@
+name: brick
+description: Routines en taken, steen voor steen.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Bricolage
+      fonts:
+        - asset: assets/fonts/Bricolage-700.ttf
+          weight: 700
+        - asset: assets/fonts/Bricolage-800.ttf
+          weight: 800
+    - family: Instrument
+      fonts:
+        - asset: assets/fonts/Instrument-400.ttf
+          weight: 400
+        - asset: assets/fonts/Instrument-600.ttf
+          weight: 600
