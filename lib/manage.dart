@@ -28,6 +28,8 @@ class Manage extends StatelessWidget {
                     style: text.bodySmall),
               ),
               buildDefaultDragHandles: false,
+              proxyDecorator: (child, _, _) =>
+                  Material(type: MaterialType.transparency, child: child),
               itemCount: tasks.length,
               // ignore: deprecated_member_use
               onReorder: (from, to) =>

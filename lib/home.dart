@@ -124,7 +124,9 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 14),
                   SizedBox(
-                    height: 44 + MediaQuery.textScalerOf(context).scale(38),
+                    // Twee regels tekst en het muurtje. Android vergroot kleine letters meer
+                    // dan grote, dus reken met de echte lettergrootte.
+                    height: 44 + 2.7 * MediaQuery.textScalerOf(context).scale(14),
                     child: PageView.builder(
                       controller: _pages,
                       itemBuilder: (context, page) {
