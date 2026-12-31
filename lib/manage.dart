@@ -24,7 +24,7 @@ class Manage extends StatelessWidget {
               header: Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
-                    'Sleep om de volgorde te kiezen. Taken met een tijd staan altijd op tijd.',
+                    'Sleep om de volgorde te kiezen. Die geldt voor elke dag.',
                     style: text.bodySmall),
               ),
               buildDefaultDragHandles: false,
@@ -33,7 +33,7 @@ class Manage extends StatelessWidget {
               itemCount: tasks.length,
               // ignore: deprecated_member_use
               onReorder: (from, to) =>
-                  store.reorder(from, to > from ? to - 1 : to),
+                  store.move(tasks, from, to > from ? to - 1 : to),
               itemBuilder: (context, i) {
                 final t = tasks[i];
                 return Padding(

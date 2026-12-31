@@ -1,7 +1,8 @@
 name: brick
 description: Routines en taken, steen voor steen.
 publish_to: none
-version: 1.0.1+2
+# GitHub Actions telt het versienummer zelf op, zie .github/workflows/app.yml.
+version: 1.0.0+1
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
@@ -18,6 +19,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/emoji.txt
   fonts:
     - family: Bricolage
       fonts:

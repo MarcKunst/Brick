@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Paint
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -16,6 +17,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var pendingPermission: MethodChannel.Result? = null
+    private var updater: Updater? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -46,9 +48,16 @@ class MainActivity : FlutterActivity() {
                             ),
                     )
                 }
+                "missingEmoji" -> {
+                    // Emoji die deze telefoon nog niet kan tekenen.
+                    val paint = Paint()
+                    val all = call.arguments<List<String>>().orEmpty()
+                    result.success(all.filterNot { paint.hasGlyph(it) })
+                }
                 else -> result.notImplemented()
             }
         }
+        updater = Updater(this, flutterEngine.dartExecutor.binaryMessenger)
         // Afgevinkt via widget of melding terwijl de app open is.
         Store.onChange = {
             Handler(Looper.getMainLooper()).post { channel.invokeMethod("changed", null) }
@@ -57,7 +66,16 @@ class MainActivity : FlutterActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         Store.onChange = null
+        updater?.close()
+        updater = null
         super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        updater?.onActivityResult(requestCode)
     }
 
     private fun notificationsOn() =

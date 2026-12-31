@@ -12,6 +12,7 @@ class ActionReceiver : BroadcastReceiver() {
                 Alarms.fire(context)
                 Alarms.schedule(context)
             }
+            INSTALL -> Updater.status(context, intent)
             TAP, DONE -> {
                 val id = intent.getStringExtra("id") ?: return
                 val day = LocalDate.parse(intent.getStringExtra("day") ?: return)
@@ -26,6 +27,7 @@ class ActionReceiver : BroadcastReceiver() {
         const val ALARM = "nl.brick.app.ALARM"
         const val TAP = "nl.brick.app.TAP"
         const val DONE = "nl.brick.app.DONE"
+        const val INSTALL = "nl.brick.app.INSTALL"
 
         fun intent(context: Context, action: String, id: String, day: LocalDate): Intent =
             Intent(context, ActionReceiver::class.java).setAction(action)
@@ -41,6 +43,7 @@ class SystemReceiver : BroadcastReceiver() {
             -> {
                 Alarms.schedule(context)
                 BrickWidget.refresh(context)
+                if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) Updater.replaced(context)
             }
         }
     }

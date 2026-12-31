@@ -42,6 +42,16 @@ class Store extends ChangeNotifier {
         for (final t in json['tasks'] as List)
           Task.fromJson((t as Map).cast<String, dynamic>())
       ];
+      // Versie 1 zette taken met een tijd altijd achteraan, op tijd. Begin met diezelfde volgorde.
+      if (json['version'] == 1) {
+        final old = [...tasks];
+        for (final t in old) {
+          if (t.time != null) tasks.remove(t);
+        }
+        for (final t in old) {
+          if (t.time != null) _placeByTime(t);
+        }
+      }
     }
     loaded = true;
     notifyListeners();
@@ -80,7 +90,7 @@ class Store extends ChangeNotifier {
       }
     }
     return {
-      'version': 1,
+      'version': 2,
       'colors': [for (final c in brickColors) c.toARGB32()],
       'days': days,
       'reminders': reminders,
@@ -88,17 +98,18 @@ class Store extends ChangeNotifier {
     };
   }
 
-  /// Eerst wat altijd kan, in eigen volgorde, daarna op tijd.
-  List<Task> tasksOn(DateTime d) {
-    final list = [
-      for (final (i, t) in tasks.indexed)
-        if (t.occursOn(d)) (i, t)
-    ];
-    list.sort((a, b) {
-      final byTime = (a.$2.time ?? '').compareTo(b.$2.time ?? '');
-      return byTime != 0 ? byTime : a.$1.compareTo(b.$1);
-    });
-    return [for (final e in list) e.$2];
+  /// In je eigen volgorde, die op elke dag hetzelfde is.
+  List<Task> tasksOn(DateTime d) => [
+        for (final t in tasks)
+          if (t.occursOn(d)) t
+      ];
+
+  /// Zet een taak met een tijd voor de eerste die later is.
+  void _placeByTime(Task task) {
+    tasks.remove(task);
+    final i = tasks.indexWhere(
+        (t) => t.time != null && t.time!.compareTo(task.time!) > 0);
+    tasks.insert(i < 0 ? tasks.length : i, task);
   }
 
   /// Taken die meetellen voor de dag: alles behalve wat je overslaat. BrickWidget.kt doet hetzelfde.
@@ -162,6 +173,8 @@ class Store extends ChangeNotifier {
   /// staan als eigen, afgesloten taak. Anders zou je reeks achteraf veranderen.
   void put(Task task) {
     final i = tasks.indexWhere((t) => t.id == task.id);
+    final oldTime = i < 0 ? null : tasks[i].time;
+    var placed = task;
     if (i < 0) {
       tasks.add(task);
     } else {
@@ -179,8 +192,11 @@ class Store extends ChangeNotifier {
         old.log.removeWhere((k, _) => k.compareTo(cut) >= 0);
         old.end = addDays(today, -1);
         tasks.insert(i, next);
+        placed = next;
       }
     }
+    // Een nieuwe tijd bepaalt de eerste plek, daarna mag je hem overal heen slepen.
+    if (placed.time != null && placed.time != oldTime) _placeByTime(placed);
     changed();
   }
 
@@ -200,22 +216,26 @@ class Store extends ChangeNotifier {
     }
   }
 
-  /// [from] en [to] zijn plekken in [active].
-  void reorder(int from, int to) {
-    final list = active;
-    final moved = list.removeAt(from);
+  /// Verplaatst een taak binnen [shown], de lijst die je op dat moment ziet. Taken die je niet
+  /// ziet, zoals die van een andere dag, houden hun plek.
+  void move(List<Task> shown, int from, int to) {
+    if (from == to) return;
+    final rest = [...shown];
+    final moved = rest.removeAt(from);
     tasks.remove(moved);
-    if (to >= list.length) {
-      tasks.add(moved);
-    } else {
-      tasks.insert(tasks.indexOf(list[to]), moved);
-    }
+    tasks.insert(
+        to > from
+            ? tasks.indexOf(rest[to - 1]) + 1
+            : tasks.indexOf(rest[to]),
+        moved);
     changed();
   }
 
   Set<String> get tags =>
       {for (final t in tasks) if (t.tag.isNotEmpty) t.tag};
 
+  Future<List<String>> missingEmoji(List<String> all) async =>
+      await _channel.invokeListMethod<String>('missingEmoji', all) ?? [];
   Future<bool> askNotifications() async =>
       await _channel.invokeMethod<bool>('askNotifications') ?? false;
   Future<void> openNotificationSettings() =>

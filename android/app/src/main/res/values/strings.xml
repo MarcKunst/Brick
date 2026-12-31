@@ -9,4 +9,7 @@
     <string name="done">Klaar</string>
     <string name="undo">Weer openzetten</string>
     <string name="skipped">Overgeslagen</string>
+    <string name="channel_updates">Updates</string>
+    <string name="updated">Brick is bijgewerkt naar %s</string>
+    <string name="updated_open">Tik om verder te gaan</string>
 </resources>

@@ -1,6 +1,6 @@
 import 'ui.dart';
 
-/// De dag als muur: elke taak een steen, van onderen op gelegd in halfsteensverband.
+/// De dag als een rij stenen: elke taak een steen.
 class Wall extends StatelessWidget {
   const Wall({super.key, required this.colors, required this.total});
 
@@ -9,42 +9,18 @@ class Wall extends StatelessWidget {
   final int total;
 
   @override
-  Widget build(BuildContext context) {
-    final courses = <Widget>[];
-    var index = 0;
-    while (index < total) {
-      final odd = courses.length.isOdd;
-      // Hele rij is acht halve stenen breed. Oneven lagen beginnen met een halve.
-      final pattern = total <= 4
-          ? List.filled(total, 2)
-          : odd
-              ? const [1, 2, 2, 2, 1]
-              : const [2, 2, 2, 2];
-      var used = 0;
-      final row = <Widget>[];
-      for (final flex in pattern) {
-        if (index >= total) break;
-        row.add(Expanded(flex: flex, child: _brick(context, index)));
-        used += flex;
-        index++;
-      }
-      final full = pattern.fold(0, (a, b) => a + b);
-      if (used < full) row.add(Spacer(flex: full - used));
-      courses.add(Row(children: row));
-    }
-    // De tekst eronder zegt hetzelfde.
-    return ExcludeSemantics(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: courses.reversed.toList(),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      // De tekst eronder zegt hetzelfde.
+      ExcludeSemantics(
+        child: Row(children: [
+          for (var i = 0; i < total; i++) Expanded(child: _brick(context, i)),
+        ]),
+      );
 
   Widget _brick(BuildContext context, int i) {
     final laid = i < colors.length;
     return Padding(
-      padding: const EdgeInsets.all(2),
+      padding: EdgeInsets.all(total > 15 ? 1 : 2),
       child: SizedBox(
         height: 16,
         child: DecoratedBox(

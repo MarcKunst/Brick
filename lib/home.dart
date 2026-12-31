@@ -10,6 +10,7 @@ import 'model.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'ui.dart';
+import 'update.dart';
 import 'wall.dart';
 
 class Home extends StatefulWidget {
@@ -31,6 +32,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    updater.checkQuietly();
   }
 
   @override
@@ -47,6 +49,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     // Nieuwe dag: spring naar vandaag.
     if (_seenToday != store.today) _goToday(store);
     store.refresh();
+    updater.checkQuietly();
   }
 
   void _goToday(Store store) {
@@ -85,7 +88,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     final leftovers = day == today ? store.leftovers : const <Task>[];
     final text = Theme.of(context).textTheme;
 
-    return Scaffold(
+    // Zonder balk bovenin moet het scherm zelf zeggen welke kleur de statusbalk krijgt.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: Theme.of(context).appBarTheme.systemOverlayStyle!,
+      child: Scaffold(
       floatingActionButton: store.loaded
           ? FloatingActionButton(
               tooltip: 'Nieuwe taak',
@@ -97,9 +103,9 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         bottom: false,
         child: !store.loaded
             ? const SizedBox.shrink()
-            : ListView(
-                padding: const EdgeInsets.only(bottom: 120),
-                children: [
+            : CustomScrollView(slivers: [
+                SliverList.list(children: [
+                  const UpdateBanner(),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
                     child: Row(children: [
@@ -172,13 +178,27 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                   if (tags.isNotEmpty) _tagBar(tags, tag),
                   const SizedBox(height: 14),
                   if (leftovers.isNotEmpty) _leftovers(store, leftovers),
-                  if (all.isEmpty)
-                    _Empty(store: store, day: day)
-                  else
-                    for (final t in shown)
-                      TaskCard(key: ValueKey(t.id), task: t, day: day),
-                ],
-              ),
+                  if (all.isEmpty) _Empty(store: store, day: day),
+                ]),
+                SliverReorderableList(
+                  itemCount: shown.length,
+                  onReorderStart: (_) => HapticFeedback.mediumImpact(),
+                  onReorderItem: (from, to) => store.move(shown, from, to),
+                  proxyDecorator: (child, _, animation) => ScaleTransition(
+                    scale: animation.drive(Tween<double>(begin: 1, end: 1.03)),
+                    child: Material(
+                        type: MaterialType.transparency, child: child),
+                  ),
+                  itemBuilder: (context, i) =>
+                      ReorderableDelayedDragStartListener(
+                    key: ValueKey(shown[i].id),
+                    index: i,
+                    child: TaskCard(task: shown[i], day: day),
+                  ),
+                ),
+                const SliverPadding(padding: EdgeInsets.only(bottom: 120)),
+              ]),
+      ),
       ),
     );
   }
@@ -286,6 +306,10 @@ class _Menu extends StatelessWidget {
           PopupMenuItem(
             value: store.openNotificationSettings,
             child: const Text('Meldingen instellen'),
+          ),
+          PopupMenuItem(
+            value: () => showUpdate(context),
+            child: const Text('Bijwerken'),
           ),
         ],
       );

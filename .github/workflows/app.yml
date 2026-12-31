@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Elke run een hoger nummer, zodat de app ziet wat nieuwer is.
+  NUMBER: ${{ github.run_number }}
+
 concurrency:
   group: app-${{ github.ref }}
   cancel-in-progress: true
@@ -41,6 +45,10 @@ jobs:
           KEYSTORE: ${{ secrets.BRICK_KEYSTORE }}
           PASSWORD: ${{ secrets.BRICK_PASSWORD }}
         run: |
+          if [ -z "$KEYSTORE" ] && [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "::error::BRICK_KEYSTORE en BRICK_PASSWORD ontbreken, dus er kan geen update uitkomen. Zie de README."
+            exit 1
+          fi
           if [ -z "$KEYSTORE" ]; then
             echo "::notice::Geen sleutel ingesteld, de APK krijgt een tijdelijke ondertekening."
             exit 0
@@ -50,22 +58,38 @@ jobs:
       - name: APK
         run: |
           set -o pipefail
-          flutter build apk --release --split-per-abi 2>&1 | tee build.log || { tool/annotate.sh build.log; exit 1; }
+          mkdir -p uit/release uit/e2e uit/updates
+          build() {
+            flutter build apk --release --split-per-abi --target-platform "$1" --build-name "1.$2" --build-number "$2" 2>&1 | tee build.log || { tool/annotate.sh build.log; exit 1; }
+          }
+          build android-arm64 "$NUMBER"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk uit/release/brick.apk
+          python3 tool/version.py uit/release/brick.apk > uit/release/version.json
+          # Twee versies voor de emulator, om het bijwerken te testen.
+          export ORG_GRADLE_PROJECT_brickUpdates=http://10.0.2.2:8000
+          build android-x64 "$NUMBER"
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk uit/e2e/app.apk
+          build android-x64 "$((NUMBER + 1))"
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk uit/updates/brick.apk
+          python3 tool/version.py uit/updates/brick.apk > uit/updates/version.json
+          cat uit/release/version.json uit/updates/version.json
       - uses: actions/upload-artifact@v7
         with:
           name: brick-apk
-          path: build/app/outputs/flutter-apk/app-*-release.apk
+          path: uit
 
   e2e:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
         with:
           name: brick-apk
-          path: apk
+          path: uit
       - name: KVM aanzetten
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -79,9 +103,38 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: true
-          script: python3 tool/e2e.py apk/app-x86_64-release.apk shots
+          script: python3 tool/e2e.py uit/e2e/app.apk shots uit/updates
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: e2e
           path: shots
+      - name: Beelden op een losse branch zetten
+        if: always()
+        working-directory: shots
+        run: |
+          cp ../uit/release/* .
+          git init -q -b e2e-beelden
+          git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Beelden van de emulatortest"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" e2e-beelden
+
+  # Alles wat op main komt en de test haalt, is een update voor de app op je telefoon.
+  release:
+    if: github.event_name == 'push'
+    needs: [build, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: brick-apk
+          path: uit
+      - name: Uitbrengen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.$NUMBER" uit/release/brick.apk uit/release/version.json \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Brick 1.$NUMBER" --generate-notes --latest

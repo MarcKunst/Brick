@@ -29,6 +29,12 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // De emulatortest haalt updates van de eigen computer in plaats van GitHub.
+        val updates = providers.gradleProperty("brickUpdates").orNull
+        manifestPlaceholders["updates"] =
+            updates ?: "https://github.com/MarcKunst/Brick/releases/latest/download"
+        manifestPlaceholders["cleartext"] = (updates != null).toString()
     }
 
     signingConfigs {

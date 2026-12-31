@@ -1,12 +1,22 @@
-"""Klikt de echte app door op een Android-emulator: python3 tool/e2e.py app.apk shots"""
+"""Klikt de echte app door op een Android-emulator.
+
+python3 tool/e2e.py app.apk shots updates
+
+In de map updates staan version.json en brick.apk van een nieuwere versie. De app moet gebouwd
+zijn met brickUpdates=http://10.0.2.2:8000, zie .github/workflows/app.yml.
+"""
+import functools
+import http.server
+import json
 import re
 import subprocess
 import sys
+import threading
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-APK, OUT = sys.argv[1], Path(sys.argv[2])
+APK, OUT, UPDATES = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
 OUT.mkdir(parents=True, exist_ok=True)
 PKG = "nl.brick.app"
 results = []
@@ -115,6 +125,21 @@ def swipe(x1, y1, x2, y2, ms=300):
     time.sleep(1)
 
 
+def drag(x, y1, y2):
+    """Ingedrukt houden en dan slepen."""
+    sh(f"input motionevent DOWN {x} {y1}")
+    time.sleep(1)
+    step_size = 30 if y2 > y1 else -30
+    for y in range(y1, y2, step_size):
+        sh(f"input motionevent MOVE {x} {y}")
+    sh(f"input motionevent MOVE {x} {y2}")
+
+
+def drop(x, y):
+    sh(f"input motionevent UP {x} {y}")
+    time.sleep(1.5)
+
+
 def shot(name):
     time.sleep(.6)
     (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
@@ -169,6 +194,7 @@ adb("root")
 time.sleep(3)
 adb("wait-for-device")
 sh("settings put global auto_time 0")
+sh("settings put global hide_error_dialogs 1")
 sh("settings put system time_12_24 24")
 set_clock("010410002027.00")  # maandag 4 januari 2027, 10:00
 sh("settings put secure immersive_mode_confirmations confirmed")
@@ -177,8 +203,16 @@ adb("install", "-r", APK, check=True)
 
 @step("Eerste start toont een leeg begin")
 def _():
-    open_app()
-    see("Leg je eerste steen", timeout=40)
+    # Een net gestarte emulator is soms nog zo druk dat de app niet meteen in beeld komt.
+    for _ in range(3):
+        open_app()
+        try:
+            see("Leg je eerste steen", timeout=40)
+            break
+        except AssertionError:
+            print([n.label for n in nodes() if n.label][:20], flush=True)
+            sh(f"am force-stop {PKG}")
+    see("Leg je eerste steen")
     shot("01-leeg")
 
 
@@ -289,6 +323,28 @@ def _():
     see("Bed opmaken")
 
 
+@step("Ingedrukt houden en slepen, ook voor morgen")
+def _():
+    def order(a, b):
+        return see(a).center[1] < see(b).center[1]
+
+    assert order("Bed opmaken", "Glas water")
+    a, b = see("Glas water").center[1], see("Bed opmaken").center[1]
+    drag(400, a, b - 60)
+    shot("08b-slepen")
+    drop(400, b - 60)
+    assert order("Glas water", "Bed opmaken"), "niet versleept"
+    assert order("Bed opmaken", "Badkamer")
+    tap("dinsdag 5 januari")
+    see("Morgen")
+    assert order("Glas water", "Bed opmaken"), "morgen niet dezelfde volgorde"
+    tap("Naar vandaag")
+    sh(f"am force-stop {PKG}")
+    open_app()
+    see("Bed opmaken", timeout=30)
+    assert order("Glas water", "Bed opmaken"), "volgorde niet bewaard"
+
+
 @step("Vegen: overslaan en terug, daarna klaar")
 def _():
     y = check_button("Bed opmaken").center[1]
@@ -335,6 +391,17 @@ def _():
     tap("Nieuwe taak")
     write("Mama bellen")
     hide_keyboard()
+    tap("\U0001F9F1")
+    see("Handig")
+    shot("10b-alle-emoji")
+    tap("Naar Vlaggen")
+    see("\U0001F3C1")
+    shot("10c-vlaggen")
+    tap_field()
+    write("eenhoorn")
+    hide_keyboard()
+    tap("\U0001F984")
+    see("\U0001F984")
     tap("Tijd")
     see("OK", exact=True)
     shot("11-tijd")
@@ -534,6 +601,54 @@ def _():
     hide_keyboard()
     shot("29-bewerken-groot")
     sh("settings put system font_scale 1.0")
+
+
+@step("Zonder verbinding: rustig melden")
+def _():
+    open_app()
+    gone("nieuwe versie klaar")
+    tap("Meer", exact=True)
+    tap("Bijwerken")
+    see("Zoeken lukt nu niet")
+    shot("30-geen-verbinding")
+    sh("input keyevent 4")
+
+
+@step("Bijwerken met de knop in de app")
+def _():
+    new = json.loads((UPDATES / "version.json").read_text())
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=UPDATES)
+    server = http.server.ThreadingHTTPServer(("0.0.0.0", 8000), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    sh(f"am force-stop {PKG}")
+    open_app()
+    see("Er staat een nieuwe versie klaar", timeout=30)
+    shot("31-update-klaar")
+    tap("Bijwerken")
+    see(f"Versie {new['name']} staat klaar")
+    shot("32-bijwerken")
+    tap("Nu bijwerken")
+    # Alleen de eerste keer: toestaan dat Brick apps installeert.
+    tap("Allow from this source")
+    shot("33-toestaan")
+    sh("input keyevent 4")
+    for _ in range(40):
+        if f"versionName={new['name']}" in sh(f"dumpsys package {PKG}"):
+            break
+        time.sleep(1)
+    else:
+        raise AssertionError("niet bijgewerkt")
+    time.sleep(3)
+    assert "Brick is bijgewerkt" in sh("dumpsys notification --noredact"), "geen melding"
+    open_app()
+    see("Afvinken: Mama bellen", timeout=30)
+    gone("nieuwe versie klaar")
+    tap("Meer", exact=True)
+    tap("Bijwerken")
+    see("Je hebt de nieuwste versie")
+    see(f"Je hebt nu versie {new['name']}")
+    shot("34-bijgewerkt")
+    sh("input keyevent 4")
 
 
 @step("Geen crashes")

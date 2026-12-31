@@ -122,20 +122,56 @@ void main() {
     expect(jsonEncode(back), jsonEncode(t));
   });
 
-  test('volgorde: eerst altijd, dan op tijd', () {
-    store.tasks = [
-      make('laat', Repeat.daily, time: '18:00'),
-      make('b', Repeat.daily),
-      make('vroeg', Repeat.daily, time: '07:00'),
-      make('a', Repeat.daily),
-    ];
-    expect([for (final t in store.tasksOn(store.today)) t.id],
-        ['b', 'a', 'vroeg', 'laat']);
-    store.reorder(3, 1);
-    expect([for (final t in store.tasksOn(store.today)) t.id],
-        ['a', 'b', 'vroeg', 'laat']);
-    store.reorder(1, 3);
-    expect([for (final t in store.tasks) t.id], ['laat', 'b', 'vroeg', 'a']);
+  group('volgorde', () {
+    List<String> on(DateTime day) => [for (final t in store.tasksOn(day)) t.id];
+
+    test('slepen geldt voor elke dag, ook met een tijd', () {
+      store.tasks = [
+        make('a', Repeat.daily),
+        make('b', Repeat.daily),
+        make('laat', Repeat.daily, time: '18:00'),
+      ];
+      store.move(store.tasksOn(store.today), 2, 0);
+      expect(on(store.today), ['laat', 'a', 'b']);
+      expect(on(addDays(store.today, 5)), ['laat', 'a', 'b']);
+      store.move(store.tasksOn(store.today), 0, 2);
+      expect(on(addDays(store.today, 5)), ['a', 'b', 'laat']);
+    });
+
+    test('taken die je niet ziet houden hun plek', () {
+      store.tasks = [
+        make('a', Repeat.daily),
+        make('maandag', Repeat.weekly, on: {1}),
+        make('b', Repeat.daily),
+        make('c', Repeat.daily),
+      ];
+      store.move(store.tasksOn(store.today), 2, 0); // zondag: a, b, c
+      expect(on(store.today), ['c', 'a', 'b']);
+      expect(on(d(2027, 1, 11)), ['c', 'a', 'maandag', 'b']);
+    });
+
+    test('een nieuwe tijd zet de taak eerst op tijd', () {
+      store
+        ..put(make('laat', Repeat.daily, time: '18:00'))
+        ..put(make('a', Repeat.daily))
+        ..put(make('vroeg', Repeat.daily, time: '07:00'));
+      expect(on(store.today), ['vroeg', 'laat', 'a']);
+    });
+
+    test('oude gegevens houden de volgorde die je zag', () async {
+      store.tasks = [
+        make('laat', Repeat.daily, time: '18:00'),
+        make('b', Repeat.daily),
+        make('vroeg', Repeat.daily, time: '07:00'),
+        make('a', Repeat.daily),
+      ];
+      saved = jsonEncode(store.export()..['version'] = 1);
+      await store.refresh();
+      expect(on(store.today), ['b', 'a', 'vroeg', 'laat']);
+      store.move(store.tasksOn(store.today), 3, 0);
+      await store.refresh();
+      expect(on(store.today), ['laat', 'b', 'a', 'vroeg']);
+    });
   });
 
   group('reeks', () {
@@ -209,7 +245,7 @@ void main() {
     ];
     final out = store.export();
     expect((out['days'] as Map).length, Store.horizon);
-    expect(out['days'][dayKey(store.today)], ['b', 'a']);
+    expect(out['days'][dayKey(store.today)], ['a', 'b']);
     final reminders = out['reminders'] as List;
     // Het is 12:00, dus die van vandaag zijn geweest. Die van 00:05 valt de avond ervoor.
     expect(reminders.where((r) => (r as Map)['day'] == '2027-01-10'), isEmpty);
