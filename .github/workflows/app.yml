@@ -49,6 +49,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write # voor de branch e2e-beelden
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
@@ -74,3 +76,11 @@ jobs:
         with:
           name: e2e
           path: shots
+      - name: Beelden op een losse branch zetten
+        if: always()
+        working-directory: shots
+        run: |
+          git init -q -b e2e-beelden
+          git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Beelden van de emulatortest"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" e2e-beelden
