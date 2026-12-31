@@ -97,6 +97,14 @@ ThemeData brickTheme(Brightness brightness) {
             fontWeight: FontWeight.w600),
       ),
     ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        textStyle: const TextStyle(
+            fontFamily: 'Instrument',
+            fontSize: 15.5,
+            fontWeight: FontWeight.w600),
+      ),
+    ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     dividerTheme:
         DividerThemeData(color: scheme.outlineVariant, space: 1, thickness: 1),

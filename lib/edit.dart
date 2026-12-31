@@ -17,6 +17,9 @@ Future<void> openEditor(BuildContext context, Task task,
       ),
     );
 
+/// Anders komt het toetsenbord na elk paneel weer omhoog.
+void dropFocus() => FocusManager.instance.primaryFocus?.unfocus();
+
 class _Editor extends StatefulWidget {
   const _Editor({required this.task, required this.isNew});
   final Task task;
@@ -128,6 +131,7 @@ class _EditorState extends State<_Editor> {
                   icon: Text(t.emoji,
                       style: const TextStyle(fontSize: 60, height: 1.15)),
                   onPressed: () async {
+                    dropFocus();
                     final e = await pickEmoji(context);
                     if (e != null) setState(() => t.emoji = e);
                   },
@@ -580,7 +584,10 @@ class _Row extends StatelessWidget {
     return Semantics(
       button: true,
       child: InkWell(
-      onTap: onTap,
+      onTap: () {
+        dropFocus();
+        onTap();
+      },
       child: Padding(
         padding: EdgeInsets.fromLTRB(18, 0, onClear == null ? 14 : 2, 0),
         child: ConstrainedBox(
