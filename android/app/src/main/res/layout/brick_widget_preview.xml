@@ -4,127 +4,65 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
+    android:backgroundTint="@color/widget_background"
+    android:baselineAligned="false"
     android:clipToOutline="true"
-    android:orientation="vertical"
+    android:orientation="horizontal"
     android:padding="12dp">
 
-    <LinearLayout
-        android:id="@+id/header"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="4dp"
-        android:paddingBottom="10dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/widget_name"
-                android:textColor="@color/widget_text"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/count"
-                android:text="0/3"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/widget_text"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <ImageView
-            android:id="@+id/wall"
-            android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="8dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitXY" />
-    </LinearLayout>
+    <ImageView
+        android:id="@+id/gauge"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="5"
+        android:contentDescription="@string/widget_name"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_gauge" />
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginBottom="6dp"
-        android:background="@drawable/widget_row"
-        android:backgroundTint="#FFC233"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp"
-            android:text="🛏️"
-            android:textColor="@color/ink"
-            android:textSize="20sp" />
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="6"
+        android:orientation="vertical">
 
         <TextView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Bed opmaken"
+            android:layout_height="45dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/widget_row"
+            android:backgroundTint="#FFC233"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:text="🛏️  Bed opmaken"
             android:textColor="@color/ink"
-            android:textSize="15sp"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
-    </LinearLayout>
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginBottom="6dp"
-        android:background="@drawable/widget_row"
-        android:backgroundTint="#4FD8B0"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp"
-            android:text="💧"
-            android:textColor="@color/ink"
-            android:textSize="20sp" />
 
         <TextView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Glas water"
+            android:layout_height="45dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/widget_row"
+            android:backgroundTint="#4FD8B0"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:text="💧  Glas water"
             android:textColor="@color/ink"
-            android:textSize="15sp"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
-    </LinearLayout>
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginBottom="6dp"
-        android:background="@drawable/widget_row"
-        android:backgroundTint="#6DBBFF"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp"
-            android:text="📚"
-            android:textColor="@color/ink"
-            android:textSize="20sp" />
 
         <TextView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Tien minuten lezen"
+            android:layout_height="45dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/widget_row"
+            android:backgroundTint="#6DBBFF"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:text="📚  Even lezen"
             android:textColor="@color/ink"
-            android:textSize="15sp"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

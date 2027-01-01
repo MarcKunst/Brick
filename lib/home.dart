@@ -12,6 +12,7 @@ import 'theme.dart';
 import 'ui.dart';
 import 'update.dart';
 import 'wall.dart';
+import 'widget_sheet.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -293,15 +294,8 @@ class _Menu extends StatelessWidget {
             child: const Text('Alle taken'),
           ),
           PopupMenuItem(
-            value: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              if (!await store.addWidget()) {
-                messenger.showSnackBar(const SnackBar(
-                    content: Text(
-                        'Houd je startscherm ingedrukt, kies Widgets en zoek Brick')));
-              }
-            },
-            child: const Text('Widget op startscherm'),
+            value: () => showWidgetSheet(context),
+            child: const Text('Widget'),
           ),
           PopupMenuItem(
             value: store.openNotificationSettings,

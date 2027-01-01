@@ -465,7 +465,10 @@ def _():
 def _():
     tap("Meer", exact=True)
     shot("14-menu")
-    tap("Widget op startscherm")
+    tap("Widget", exact=True)
+    see("Als telefoon")
+    shot("14b-widget-paneel")
+    tap("Op startscherm zetten")
     time.sleep(2)
     shot("15-widget-dialoog")
     tap("Add to home screen")
@@ -478,19 +481,38 @@ def _():
 
 @step("Overgeslagen taak telt niet mee in de widget")
 def _():
-    see("2/3", exact=True)
+    see("2 van 3 klaar", exact=True)
     open_app()
     y = check_button("Bed opmaken").center[1]
     swipe(950, y, 100, y)
     see("Overgeslagen")
     home()
-    see("2/2", exact=True)
+    see("2 van 2 klaar", exact=True)
     shot("16b-widget-overgeslagen")
     open_app()
     swipe(950, y, 100, y)
     check_button("Bed opmaken")
     home()
-    see("2/3", exact=True)
+    see("2 van 3 klaar", exact=True)
+
+
+@step("Kleur van de widget kiezen")
+def _():
+    for choice, name in (("Licht", "licht"), ("Als telefoon", "telefoon"), ("Donker", "donker")):
+        open_app()
+        tap("Meer", exact=True)
+        tap("Widget", exact=True)
+        tap(choice)
+        sh("input keyevent 4")
+        home()
+        see("2 van 3 klaar", exact=True)
+        shot(f"16c-widget-{name}")
+        if choice == "Als telefoon":
+            sh("cmd uimode night yes")
+            time.sleep(3)
+            shot("16c-widget-telefoon-nacht")
+            sh("cmd uimode night no")
+            time.sleep(2)
 
 
 @step("Afvinken in de widget komt in de app")

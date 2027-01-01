@@ -2,9 +2,8 @@
 <resources>
     <color name="ink">#14202B</color>
     <color name="launch">#F1F5F7</color>
-    <color name="widget_background">#FFFFFF</color>
-    <color name="widget_text">#14202B</color>
-    <color name="widget_done">#EDF1F4</color>
-    <color name="widget_muted">#5B6975</color>
-    <color name="widget_empty">#DDE4E9</color>
+    <!-- Alleen voor het eerste moment en het voorbeeld. Verder kiest BrickWidget.kt de kleuren. -->
+    <color name="widget_background">#141D26</color>
+    <color name="widget_text">#EEF3F6</color>
+    <color name="widget_muted">#9AA8B4</color>
 </resources>

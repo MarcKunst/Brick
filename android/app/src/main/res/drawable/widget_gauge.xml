@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Voorbeeld van de boog in de widgetkiezer. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="420"
+    android:viewportHeight="420">
+    <path android:fillColor="#FF8A6E" android:pathData="M64.3,355.7A206,206 0 0 1 58.5,70.4L87.9,97.5A166,166 0 0 0 92.6,327.4z" />
+    <path android:fillColor="#2B3845" android:pathData="M67.3,61.4A206,206 0 0 1 352.7,61.4L325.0,90.3A166,166 0 0 0 95.0,90.3z" />
+    <path android:fillColor="#2B3845" android:pathData="M361.5,70.4A206,206 0 0 1 355.7,355.7L327.4,327.4A166,166 0 0 0 332.1,97.5z" />
+    <path android:fillColor="#FF9CCB" android:pathData="M163,330h56v24h-56z" />
+    <path android:fillColor="#4FD8B0" android:pathData="M163,358h34v24h-34z" />
+    <path android:fillColor="#6DBBFF" android:pathData="M201,358h56v24h-56z" />
+    <path android:fillColor="#FF8A6E" android:pathData="M163,386h56v24h-56z" />
+    <path android:fillColor="#FFC233" android:pathData="M223,386h34v24h-34z" />
+</vector>
