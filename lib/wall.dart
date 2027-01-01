@@ -62,7 +62,7 @@ class MiniWall extends StatelessWidget {
         size: const Size(26, 22),
         painter: _MiniWallPainter(
           progress,
-          const Color(0xFFFF8A6E),
+          const Color(0xFFE8896A),
           Theme.of(context).colorScheme.outlineVariant,
         ),
       );
