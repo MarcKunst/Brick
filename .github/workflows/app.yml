@@ -81,6 +81,8 @@ jobs:
 
   e2e:
     needs: build
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -108,6 +110,16 @@ jobs:
         with:
           name: e2e
           path: shots
+      - name: Tijdelijk de beelden wegzetten
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd shots
+          git init -q -b e2e-beelden
+          git add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -qm beelden
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" e2e-beelden
 
   # Alles wat op main komt en de test haalt, is een update voor de app op je telefoon.
   release:
