@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Voorbeeld van de boog in de widgetkiezer. -->
+<!-- Voorbeeld van de boog in de widgetkiezer. Gemaakt met tool/gauge.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="160dp"
     android:height="160dp"
     android:viewportWidth="420"
     android:viewportHeight="420">
-    <path android:fillColor="#FF8A6E" android:pathData="M64.3,355.7A206,206 0 0 1 58.5,70.4L87.9,97.5A166,166 0 0 0 92.6,327.4z" />
-    <path android:fillColor="#2B3845" android:pathData="M67.3,61.4A206,206 0 0 1 352.7,61.4L325.0,90.3A166,166 0 0 0 95.0,90.3z" />
-    <path android:fillColor="#2B3845" android:pathData="M361.5,70.4A206,206 0 0 1 355.7,355.7L327.4,327.4A166,166 0 0 0 332.1,97.5z" />
-    <path android:fillColor="#FF9CCB" android:pathData="M163,330h56v24h-56z" />
-    <path android:fillColor="#4FD8B0" android:pathData="M163,358h34v24h-34z" />
-    <path android:fillColor="#6DBBFF" android:pathData="M201,358h56v24h-56z" />
-    <path android:fillColor="#FF8A6E" android:pathData="M163,386h56v24h-56z" />
-    <path android:fillColor="#FFC233" android:pathData="M223,386h34v24h-34z" />
+    <path android:fillColor="#FF8A6E" android:pathData="M55.09,345.79A206,206 0 0 1 55.09,74.21A8,8 0 0 1 66.76,73.83L83.77,90.84A8,8 0 0 1 84.18,101.72A166,166 0 0 0 84.18,318.28A8,8 0 0 1 83.77,329.16L66.76,346.17A8,8 0 0 1 55.09,345.79z" />
+    <path android:fillColor="#2B3845" android:pathData="M74.21,55.09A206,206 0 0 1 345.79,55.09A8,8 0 0 1 346.17,66.76L329.16,83.77A8,8 0 0 1 318.28,84.18A166,166 0 0 0 101.72,84.18A8,8 0 0 1 90.84,83.77L73.83,66.76A8,8 0 0 1 74.21,55.09z" />
+    <path android:fillColor="#2B3845" android:pathData="M364.91,74.21A206,206 0 0 1 364.91,345.79A8,8 0 0 1 353.24,346.17L336.23,329.16A8,8 0 0 1 335.82,318.28A166,166 0 0 0 335.82,101.72A8,8 0 0 1 336.23,90.84L353.24,73.83A8,8 0 0 1 364.91,74.21z" />
+    <path android:fillColor="#FF9CCB" android:pathData="M169,330h44a6,6 0 0 1 6,6v12a6,6 0 0 1 -6,6h-44a6,6 0 0 1 -6,-6v-12a6,6 0 0 1 6,-6z" />
+    <path android:fillColor="#4FD8B0" android:pathData="M169,358h22a6,6 0 0 1 6,6v12a6,6 0 0 1 -6,6h-22a6,6 0 0 1 -6,-6v-12a6,6 0 0 1 6,-6z" />
+    <path android:fillColor="#6DBBFF" android:pathData="M207,358h44a6,6 0 0 1 6,6v12a6,6 0 0 1 -6,6h-44a6,6 0 0 1 -6,-6v-12a6,6 0 0 1 6,-6z" />
+    <path android:fillColor="#FF8A6E" android:pathData="M169,386h44a6,6 0 0 1 6,6v12a6,6 0 0 1 -6,6h-44a6,6 0 0 1 -6,-6v-12a6,6 0 0 1 6,-6z" />
+    <path android:fillColor="#FFC233" android:pathData="M229,386h22a6,6 0 0 1 6,6v12a6,6 0 0 1 -6,6h-22a6,6 0 0 1 -6,-6v-12a6,6 0 0 1 6,-6z" />
 </vector>

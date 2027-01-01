@@ -26,6 +26,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.50.4
@@ -82,6 +83,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
@@ -107,6 +110,15 @@ jobs:
         with:
           name: e2e
           path: shots
+      - name: Beelden op een losse branch zetten
+        if: always()
+        working-directory: shots
+        run: |
+          cp ../uit/release/* .
+          git init -q -b e2e-beelden
+          git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Beelden van de emulatortest"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" e2e-beelden
 
   # Alles wat op main komt en de test haalt, is een update voor de app op je telefoon.
   release:

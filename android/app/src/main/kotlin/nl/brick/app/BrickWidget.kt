@@ -9,7 +9,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.CornerPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -22,6 +21,9 @@ import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
 import java.time.LocalDate
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.sin
 
 private const val INK = 0xFF14202B.toInt()
 
@@ -224,37 +226,61 @@ class BrickWidget : AppWidgetProvider() {
 /** De dag als een boog van stenen, met het percentage erin. */
 private object Gauge {
     private const val SIZE = 420
-    private const val START = 135f
-    private const val SWEEP = 270f
+    private const val START = 135.0
+    private const val SWEEP = 270.0
     private val PILE = intArrayOf(
         0xFFFF9CCB.toInt(), 0xFF4FD8B0.toInt(), 0xFF6DBBFF.toInt(),
         0xFFFF8A6E.toInt(), 0xFFFFC233.toInt(),
     )
 
+    private const val OUTER = 206.0
+    private const val INNER = 166.0
+
+    /**
+     * Steen [i] van [count]: een stuk van de ring met ronde hoeken. De zijkanten lopen evenwijdig
+     * aan de voeg, zodat die overal even breed is. tool/gauge.py tekent hetzelfde.
+     */
+    private fun brick(i: Int, count: Int): Path {
+        val step = SWEEP / count
+        val from = START + i * step
+        val to = from + step
+        val width = INNER * Math.toRadians(step)
+        val gap = minOf(10.0, width * .25)
+        val r = minOf(8.0, (width - gap) * .25)
+        // Hoeveel graden het midden van een hoek van de voeg af ligt.
+        val outer = Math.toDegrees(asin((gap / 2 + r) / (OUTER - r)))
+        val inner = Math.toDegrees(asin((gap / 2 + r) / (INNER + r)))
+
+        val path = Path()
+        fun arc(x: Double, y: Double, radius: Double, start: Double, sweep: Double) = path.arcTo(
+            (x - radius).toFloat(), (y - radius).toFloat(),
+            (x + radius).toFloat(), (y + radius).toFloat(),
+            start.toFloat(), sweep.toFloat(), false,
+        )
+        val middle = SIZE / 2.0
+        fun corner(distance: Double, angle: Double, start: Double, sweep: Double) = arc(
+            middle + distance * cos(Math.toRadians(angle)),
+            middle + distance * sin(Math.toRadians(angle)), r, start, sweep,
+        )
+        arc(middle, middle, OUTER, from + outer, step - 2 * outer)
+        corner(OUTER - r, to - outer, to - outer, 90 + outer)
+        corner(INNER + r, to - inner, to + 90, 90 - inner)
+        arc(middle, middle, INNER, to - inner, -(step - 2 * inner))
+        corner(INNER + r, from + inner, from + inner + 180, 90 - inner)
+        corner(OUTER - r, from + outer, from - 90, 90 + outer)
+        path.close()
+        return path
+    }
+
     fun draw(context: Context, filled: List<Int>, total: Int, palette: Palette): Bitmap {
         val bitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        val outer = RectF(4f, 4f, SIZE - 4f, SIZE - 4f)
-        val inner = RectF(outer).apply { inset(40f, 40f) }
-
         val count = maxOf(total, 1)
-        val gap = if (count == 1) 0f else minOf(3.5f, SWEEP / count * .25f)
-        val brick = (SWEEP - gap * (count - 1)) / count
-        paint.pathEffect = CornerPathEffect(minOf(10f, brick * 1.2f))
         repeat(count) { i ->
-            val from = START + i * (brick + gap)
             paint.color = filled.getOrNull(i) ?: palette.empty
-            canvas.drawPath(
-                Path().apply {
-                    arcTo(outer, from, brick, true)
-                    arcTo(inner, from + brick, -brick)
-                    close()
-                },
-                paint,
-            )
+            canvas.drawPath(brick(i, count), paint)
         }
-        paint.pathEffect = null
 
         fun font(name: String) =
             Typeface.createFromAsset(context.assets, "flutter_assets/assets/fonts/$name.ttf")
