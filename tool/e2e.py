@@ -162,9 +162,26 @@ def home():
     time.sleep(1.5)
 
 
+def become_root():
+    for _ in range(10):
+        adb("root")
+        time.sleep(3)
+        adb("wait-for-device")
+        if sh("id -u").strip() == "0":
+            return
+    sys.exit("Geen root op de emulator")
+
+
 def set_clock(text):
     """text: MMDDhhmmYYYY.ss"""
-    sh(f"date {text}")
+    for _ in range(5):
+        sh(f"date {text}")
+        # Zonder root weigert Android dit stilletjes, en dan klopt geen enkele datum in de test.
+        if sh("date +%m%d%H%M%Y").strip()[:6] == text[:6]:
+            break
+        become_root()
+    else:
+        sys.exit("De klok van de emulator is niet te zetten")
     # Zelf zetten stuurt geen bericht, zoals een echte klokwijziging dat wel doet.
     sh("am broadcast -a android.intent.action.TIME_SET")
     time.sleep(2)
@@ -197,9 +214,7 @@ def check_button(title):
     return see(f"Afvinken: {title}")
 
 
-adb("root")
-time.sleep(3)
-adb("wait-for-device")
+become_root()
 sh("settings put global auto_time 0")
 sh("settings put global hide_error_dialogs 1")
 sh("settings put system time_12_24 24")
