@@ -1,0 +1,31 @@
+29 van 29 stappen goed
+
+OK   Eerste start toont een leeg begin 
+OK   Voorstel toevoegen: Bed opmaken 
+OK   Afvinken en weer openzetten 
+OK   Taak met doel: 3 glazen water 
+OK   Wekelijkse taak met tag en stappen 
+OK   Stappen afvinken maakt de taak klaar 
+OK   Filteren op tag 
+OK   Ingedrukt houden en slepen, ook voor morgen 
+OK   Vegen: overslaan en terug, daarna klaar 
+OK   Morgen bekijken kan, afvinken niet 
+OK   Week vooruit vegen: om de week klopt 
+OK   Losse taak met tijd en herinnering 
+OK   Widget op het startscherm zetten 
+OK   Overgeslagen taak telt niet mee in de widget 
+OK   Kleur van de widget kiezen 
+OK   Afvinken in de widget komt in de app 
+OK   Alles blijft bewaard na afsluiten 
+OK   Middernacht: widget springt naar de nieuwe dag 
+OK   Herinnering komt op tijd, zonder dat de app open is 
+OK   Klaar in de melding vinkt af 
+OK   Na herstart staat de wekker er weer 
+OK   Losse taak die bleef liggen naar vandaag halen 
+OK   Bewerken: naam en ritme aanpassen 
+OK   Sluiten met wijzigingen vraagt eerst 
+OK   Alle taken: slepen en stoppen 
+OK   Donkere modus en grote letters 
+OK   Zonder verbinding: rustig melden 
+OK   Bijwerken met de knop in de app 
+OK   Geen crashes 
