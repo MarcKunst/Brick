@@ -2,47 +2,47 @@ import 'package:flutter/services.dart';
 
 import 'ui.dart';
 
-const ink = Color(0xFF14202B);
+const ink = Color(0xFF2A211C);
 
 const brickColors = [
-  Color(0xFFFF8A6E), // koraal
-  Color(0xFFFFC233), // mango
-  Color(0xFFC3E24A), // limoen
-  Color(0xFF4FD8B0), // mint
-  Color(0xFF6DBBFF), // lucht
-  Color(0xFFB7A0FF), // violet
-  Color(0xFFFF9CCB), // roze
+  Color(0xFFE8896A), // terracotta
+  Color(0xFFE9B45A), // oker
+  Color(0xFFC7C377), // olijf
+  Color(0xFF93BFA0), // salie
+  Color(0xFF8FB3C9), // lucht
+  Color(0xFFB5A1CE), // lavendel
+  Color(0xFFDE9AA6), // roze
 ];
 const brickColorNames = [
-  'koraal',
-  'mango',
-  'limoen',
-  'mint',
+  'terracotta',
+  'oker',
+  'olijf',
+  'salie',
   'lucht',
-  'violet',
+  'lavendel',
   'roze',
 ];
 
 ThemeData brickTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
-  final text = dark ? const Color(0xFFEEF3F6) : ink;
+  final text = dark ? const Color(0xFFF5EEE7) : ink;
   final scheme = ColorScheme.fromSeed(
-    seedColor: const Color(0xFF6DBBFF),
+    seedColor: const Color(0xFF8FB3C9),
     brightness: brightness,
   ).copyWith(
     primary: text,
     onPrimary: dark ? ink : Colors.white,
-    surface: dark ? const Color(0xFF0E151C) : const Color(0xFFF1F5F7),
+    surface: dark ? const Color(0xFF17120F) : const Color(0xFFF6F0E8),
     onSurface: text,
-    onSurfaceVariant: dark ? const Color(0xFF9AA8B4) : const Color(0xFF5B6975),
+    onSurfaceVariant: dark ? const Color(0xFFB3A599) : const Color(0xFF75665B),
     // Kaarten en panelen.
-    surfaceContainer: dark ? const Color(0xFF1A242E) : Colors.white,
-    surfaceContainerHigh: dark ? const Color(0xFF1A242E) : Colors.white,
-    surfaceContainerLow: dark ? const Color(0xFF141D26) : Colors.white,
+    surfaceContainer: dark ? const Color(0xFF251E19) : const Color(0xFFFFFDFA),
+    surfaceContainerHigh: dark ? const Color(0xFF251E19) : const Color(0xFFFFFDFA),
+    surfaceContainerLow: dark ? const Color(0xFF1F1915) : const Color(0xFFFFFDFA),
     // Lege stenen en lijnen.
-    outlineVariant: dark ? const Color(0xFF2B3845) : const Color(0xFFDDE4E9),
+    outlineVariant: dark ? const Color(0xFF3A2F28) : const Color(0xFFE7DCD0),
     secondaryContainer:
-        dark ? const Color(0xFF2B3845) : const Color(0xFFDDE4E9),
+        dark ? const Color(0xFF3A2F28) : const Color(0xFFE7DCD0),
     onSecondaryContainer: text,
   );
   final base = ThemeData(colorScheme: scheme, fontFamily: 'Instrument');

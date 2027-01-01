@@ -33,8 +33,8 @@ def brick(i, count):
 
 
 if __name__ == "__main__":
-    shapes = [(c, brick(i, 3)) for i, c in enumerate(["#FF8A6E", "#2B3845", "#2B3845"])]
-    pile = iter(["#FF9CCB", "#4FD8B0", "#6DBBFF", "#FF8A6E", "#FFC233"])
+    shapes = [(c, brick(i, 3)) for i, c in enumerate(["#E8896A", "#3A2F28", "#3A2F28"])]
+    pile = iter(["#DE9AA6", "#93BFA0", "#8FB3C9", "#E8896A", "#E9B45A"])
     for y, widths in enumerate([[56], [34, 56], [56, 34]]):
         x = 163
         for w in widths:

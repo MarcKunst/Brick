@@ -271,7 +271,7 @@ class _Streak extends StatelessWidget {
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.local_fire_department_rounded,
-                  size: 20, color: Color(0xFFFF6B45)),
+                  size: 20, color: Color(0xFFD9704F)),
               const SizedBox(width: 4),
               Text('$days', style: Theme.of(context).textTheme.titleLarge),
             ]),

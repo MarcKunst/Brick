@@ -160,7 +160,7 @@ class _RepeatScreenState extends State<RepeatScreen> {
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: on ? color : const Color(0xFFF1F5F7),
+            color: on ? color : const Color(0xFFF6F0E8),
             borderRadius: BorderRadius.circular(13),
           ),
           child: Text(
@@ -168,7 +168,7 @@ class _RepeatScreenState extends State<RepeatScreen> {
             style: TextStyle(
               fontFamily: 'Instrument',
               fontWeight: FontWeight.w600,
-              color: on ? ink : const Color(0xFF5B6975),
+              color: on ? ink : const Color(0xFF75665B),
             ),
           ),
         ),

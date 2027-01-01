@@ -25,19 +25,19 @@ import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.sin
 
-private const val INK = 0xFF14202B.toInt()
+private const val INK = 0xFF2A211C.toInt()
 
 private class Palette(
     val background: Int, val text: Int, val muted: Int, val empty: Int, val done: Int,
 )
 
 private val LIGHT = Palette(
-    background = 0xFFFFFFFF.toInt(), text = INK, muted = 0xFF5B6975.toInt(),
-    empty = 0xFFDDE4E9.toInt(), done = 0xFFEDF1F4.toInt(),
+    background = 0xFFFFFDFA.toInt(), text = INK, muted = 0xFF75665B.toInt(),
+    empty = 0xFFE7DCD0.toInt(), done = 0xFFF1EAE1.toInt(),
 )
 private val DARK = Palette(
-    background = 0xFF141D26.toInt(), text = 0xFFEEF3F6.toInt(), muted = 0xFF9AA8B4.toInt(),
-    empty = 0xFF2B3845.toInt(), done = 0xFF1F2A35.toInt(),
+    background = 0xFF1F1915.toInt(), text = 0xFFF5EEE7.toInt(), muted = 0xFFB3A599.toInt(),
+    empty = 0xFF3A2F28.toInt(), done = 0xFF2D241F.toInt(),
 )
 
 /**
@@ -229,8 +229,8 @@ private object Gauge {
     private const val START = 135.0
     private const val SWEEP = 270.0
     private val PILE = intArrayOf(
-        0xFFFF9CCB.toInt(), 0xFF4FD8B0.toInt(), 0xFF6DBBFF.toInt(),
-        0xFFFF8A6E.toInt(), 0xFFFFC233.toInt(),
+        0xFFDE9AA6.toInt(), 0xFF93BFA0.toInt(), 0xFF8FB3C9.toInt(),
+        0xFFE8896A.toInt(), 0xFFE9B45A.toInt(),
     )
 
     private const val OUTER = 206.0
