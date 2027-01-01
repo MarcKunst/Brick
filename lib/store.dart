@@ -24,6 +24,9 @@ class Store extends ChangeNotifier {
   /// In de volgorde die je zelf kiest.
   List<Task> tasks = [];
   bool loaded = false;
+
+  /// Kleuren van de widget: 'dark', 'light' of 'system'.
+  String widgetTheme = 'dark';
   int _lastId = 0;
 
   DateTime get today => dateOnly(now());
@@ -42,6 +45,7 @@ class Store extends ChangeNotifier {
         for (final t in json['tasks'] as List)
           Task.fromJson((t as Map).cast<String, dynamic>())
       ];
+      widgetTheme = json['widget'] as String? ?? 'dark';
       // Versie 1 zette taken met een tijd altijd achteraan, op tijd. Begin met diezelfde volgorde.
       if (json['version'] == 1) {
         final old = [...tasks];
@@ -91,6 +95,7 @@ class Store extends ChangeNotifier {
     }
     return {
       'version': 2,
+      'widget': widgetTheme,
       'colors': [for (final c in brickColors) c.toARGB32()],
       'days': days,
       'reminders': reminders,

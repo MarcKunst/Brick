@@ -122,6 +122,17 @@ void main() {
     expect(jsonEncode(back), jsonEncode(t));
   });
 
+  test('kleur van de widget blijft bewaard, en is eerst donker', () async {
+    saved = jsonEncode(store.export()..remove('widget'));
+    await store.load();
+    expect(store.widgetTheme, 'dark');
+    store.widgetTheme = 'system';
+    await store.changed();
+    store.widgetTheme = 'dark';
+    await store.load();
+    expect(store.widgetTheme, 'system');
+  });
+
   group('volgorde', () {
     List<String> on(DateTime day) => [for (final t in store.tasksOn(day)) t.id];
 

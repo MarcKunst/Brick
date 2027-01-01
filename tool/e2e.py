@@ -162,9 +162,26 @@ def home():
     time.sleep(1.5)
 
 
+def become_root():
+    for _ in range(10):
+        adb("root")
+        time.sleep(3)
+        adb("wait-for-device")
+        if sh("id -u").strip() == "0":
+            return
+    sys.exit("Geen root op de emulator")
+
+
 def set_clock(text):
     """text: MMDDhhmmYYYY.ss"""
-    sh(f"date {text}")
+    for _ in range(5):
+        sh(f"date {text}")
+        # Zonder root weigert Android dit stilletjes, en dan klopt geen enkele datum in de test.
+        if sh("date +%m%d%H%M%Y").strip()[:6] == text[:6]:
+            break
+        become_root()
+    else:
+        sys.exit("De klok van de emulator is niet te zetten")
     # Zelf zetten stuurt geen bericht, zoals een echte klokwijziging dat wel doet.
     sh("am broadcast -a android.intent.action.TIME_SET")
     time.sleep(2)
@@ -197,9 +214,7 @@ def check_button(title):
     return see(f"Afvinken: {title}")
 
 
-adb("root")
-time.sleep(3)
-adb("wait-for-device")
+become_root()
 sh("settings put global auto_time 0")
 sh("settings put global hide_error_dialogs 1")
 sh("settings put system time_12_24 24")
@@ -450,7 +465,10 @@ def _():
 def _():
     tap("Meer", exact=True)
     shot("14-menu")
-    tap("Widget op startscherm")
+    tap("Widget", exact=True)
+    see("Als telefoon")
+    shot("14b-widget-paneel")
+    tap("Op startscherm zetten")
     time.sleep(2)
     shot("15-widget-dialoog")
     tap("Add to home screen")
@@ -463,19 +481,38 @@ def _():
 
 @step("Overgeslagen taak telt niet mee in de widget")
 def _():
-    see("2/3", exact=True)
+    see("2 van 3 klaar", exact=True)
     open_app()
     y = check_button("Bed opmaken").center[1]
     swipe(950, y, 100, y)
     see("Overgeslagen")
     home()
-    see("2/2", exact=True)
+    see("2 van 2 klaar", exact=True)
     shot("16b-widget-overgeslagen")
     open_app()
     swipe(950, y, 100, y)
     check_button("Bed opmaken")
     home()
-    see("2/3", exact=True)
+    see("2 van 3 klaar", exact=True)
+
+
+@step("Kleur van de widget kiezen")
+def _():
+    for choice, name in (("Licht", "licht"), ("Als telefoon", "telefoon"), ("Donker", "donker")):
+        open_app()
+        tap("Meer", exact=True)
+        tap("Widget", exact=True)
+        tap(choice)
+        sh("input keyevent 4")
+        home()
+        see("2 van 3 klaar", exact=True)
+        shot(f"16c-widget-{name}")
+        if choice == "Als telefoon":
+            sh("cmd uimode night yes")
+            time.sleep(3)
+            shot("16c-widget-telefoon-nacht")
+            sh("cmd uimode night no")
+            time.sleep(2)
 
 
 @step("Afvinken in de widget komt in de app")
